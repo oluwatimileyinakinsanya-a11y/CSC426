@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CSC426 Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f0e8;
+      --card: #ffffff;
+      --accent: #1a1a2e;
+      --accent2: #e63946;
+      --success: #2a9d8f;
+      --text: #1a1a2e;
+      --muted: #888;
+      --border: #ddd;
+      --input-bg: #fafafa;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      background-image:
+        radial-gradient(circle at 10% 90%, rgba(230,57,70,0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(26,26,46,0.06) 0%, transparent 40%);
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .brand-dot {
+      width: 48px;
+      height: 48px;
+      background: var(--accent);
+      border-radius: 14px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Serif Display', serif;
+      color: #fff;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(26,26,46,0.25);
+    }
+
+    .brand h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .brand p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 20px 60px rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(26,26,46,0.07);
+    }
+
+    input.error {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 4px rgba(230,57,70,0.08);
+    }
+
+    input.valid {
+      border-color: var(--success);
+      box-shadow: 0 0 0 4px rgba(42,157,143,0.08);
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: var(--accent2);
+      margin-top: 6px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+    }
+
+    .error-msg.show { display: flex; }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 18px;
+      user-select: none;
+      transition: color 0.2s;
+    }
+    .toggle-pw:hover { color: var(--text); }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(26,26,46,0.2);
+      letter-spacing: 0.02em;
+    }
+    .btn-login:hover  { background: #2d2d4e; box-shadow: 0 6px 20px rgba(26,26,46,0.28); }
+    .btn-login:active { transform: scale(0.98); }
+    .btn-login:disabled { background: #aaa; box-shadow: none; cursor: not-allowed; }
+
+    .btn-reset {
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+    .btn-reset:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(230,57,70,0.04); }
+
+    .divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 20px 0 0;
+    }
+
+    /* Success overlay */
+    .success-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 0;
+      animation: fadeUp 0.4s ease forwards;
+    }
+
+    .success-overlay.show { display: flex; }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--success);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(42,157,143,0.3);
+      animation: pop 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .success-overlay h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .success-overlay p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 20px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="brand">
+    <div class="brand-dot">A</div>
+    <h1>Welcome back</h1>
+    <p>Sign in to your account to continue</p>
+  </div>
+
+  <div class="card">
+    <!-- Login Form -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter your username" autocomplete="username" oninput="validateUsername()"/>
+        <div class="error-msg" id="username-error">⚠ Username must be at least 3 characters</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" oninput="validatePassword()"/>
+          <span class="toggle-pw" onclick="togglePassword()" id="toggleIcon">👁</span>
+        </div>
+        <div class="error-msg" id="password-error">⚠ Password must be at least 6 characters</div>
+      </div>
+
+      <button class="btn-login" id="loginBtn" onclick="handleLogin()">Sign In</button>
+      <button class="btn-reset" onclick="handleReset()">Reset / Cancel</button>
+
+      <div class="divider">Demo credentials: any username (3+ chars) · any password (6+ chars)</div>
+    </div>
+
+    <!-- Success State -->
+    <div class="success-overlay" id="successOverlay">
+      <div class="success-icon">✓</div>
+      <h2>Login Successful!</h2>
+      <p id="welcomeMsg">Welcome back!</p>
+      <button class="btn-reset" style="margin-top:20px" onclick="handleReset()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="footer-note">CSC426 · Login App · HTML / CSS / JS</div>
+</div>
+
+<script>
+  let usernameValid = false;
+  let passwordValid = false;
+
+  function validateUsername() {
+    const input = document.getElementById('username');
+    const error = document.getElementById('username-error');
+    const val   = input.value.trim();
+
+    if (val.length === 0) {
+      input.className = '';
+      error.classList.remove('show');
+      usernameValid = false;
+    } else if (val.length < 3) {
+      input.className = 'error';
+      error.classList.add('show');
+      usernameValid = false;
+    } else {
+      input.className = 'valid';
+      error.classList.remove('show');
+      usernameValid = true;
+    }
+    updateBtn();
+  }
+
+  function validatePassword() {
+    const input = document.getElementById('password');
+    const error = document.getElementById('password-error');
+    const val   = input.value;
+
+    if (val.length === 0) {
+      input.className = '';
+      error.classList.remove('show');
+      passwordValid = false;
+    } else if (val.length < 6) {
+      input.className = 'error';
+      error.classList.add('show');
+      passwordValid = false;
+    } else {
+      input.className = 'valid';
+      error.classList.remove('show');
+      passwordValid = true;
+    }
+    updateBtn();
+  }
+
+  function updateBtn() {
+    document.getElementById('loginBtn').disabled = !(usernameValid && passwordValid);
+  }
+
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const icon  = document.getElementById('toggleIcon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      icon.textContent = '👁';
+    }
+  }
+
+  function handleLogin() {
+    if (!usernameValid || !passwordValid) return;
+    const username = document.getElementById('username').value.trim();
+    document.getElementById('welcomeMsg').textContent = `Logged in as "${username}"`;
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('successOverlay').classList.add('show');
+  }
+
+  function handleReset() {
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('username').className = '';
+    document.getElementById('password').className = '';
+    document.getElementById('username-error').classList.remove('show');
+    document.getElementById('password-error').classList.remove('show');
+    document.getElementById('toggleIcon').textContent = '👁';
+    document.getElementById('password').type = 'password';
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('successOverlay').classList.remove('show');
+    usernameValid = false;
+    passwordValid = false;
+    updateBtn();
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && usernameValid && passwordValid) handleLogin();
+  });
+
+  // Disable button initially
+  updateBtn();
+</script>
+</body>
+</html>
