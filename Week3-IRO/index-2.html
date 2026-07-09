@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRO — Issues Reporting Outlet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1F3B2C;
+    --ink-light:#2C4F3B;
+    --parchment:#F6F1E4;
+    --paper:#FBF8F0;
+    --ochre:#C68B2E;
+    --ochre-dark:#8C5F1C;
+    --rust:#A6493A;
+    --rust-dark:#6E2F25;
+    --slate:#5B6B63;
+    --slate-dark:#3A443F;
+    --line: rgba(31,59,44,0.15);
+    --line-strong: rgba(31,59,44,0.3);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 80px;}
+
+  /* Masthead */
+  header.masthead{
+    background:var(--ink);
+    color:var(--parchment);
+    padding:36px 20px 28px;
+    border-bottom:6px solid var(--ochre);
+  }
+  .masthead-inner{max-width:760px;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .seal{
+    width:56px;height:56px;border-radius:50%;
+    border:2px solid var(--ochre);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:20px;
+    color:var(--ochre);flex-shrink:0;
+  }
+  h1.title{
+    font-family:'Fraunces',serif;font-weight:600;
+    font-size:clamp(28px,5vw,38px);
+    margin:0 0 4px;letter-spacing:0.2px;
+  }
+  .subtitle{margin:0;font-size:14px;color:rgba(246,241,228,0.75);max-width:480px;}
+  .masthead-meta{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    color:rgba(246,241,228,0.6);text-align:right;
+    padding-top:6px;
+  }
+
+  /* Community tabs */
+  nav.communities{
+    display:flex;gap:8px;flex-wrap:wrap;
+    margin:24px 0 28px;
+  }
+  .community-btn{
+    font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+    padding:8px 14px;border-radius:20px;
+    border:1px solid var(--line-strong);
+    background:var(--paper);color:var(--ink);
+    cursor:pointer;transition:background .15s,color .15s;
+  }
+  .community-btn:hover{background:rgba(31,59,44,0.06);}
+  .community-btn.active{
+    background:var(--ink);color:var(--parchment);border-color:var(--ink);
+  }
+
+  /* Intake card */
+  .index-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:26px 26px 22px;
+    margin-bottom:36px;
+    position:relative;
+  }
+  .index-card::before{
+    content:"";position:absolute;top:0;left:24px;right:24px;height:1px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px);
+  }
+  .card-label{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    letter-spacing:0.08em;text-transform:uppercase;color:var(--slate);
+    margin:0 0 14px;
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--ink);
+  }
+  .field .hint{font-weight:400;color:var(--slate);font-size:12px;}
+  input[type=text], select, textarea{
+    width:100%;font-family:'Inter',sans-serif;font-size:14px;
+    padding:10px 12px;border:1px solid var(--line-strong);
+    border-radius:4px;background:#fff;color:var(--ink);
+  }
+  input[type=text]:focus, select:focus, textarea:focus{
+    outline:none;border-color:var(--ochre);box-shadow:0 0 0 3px rgba(198,139,46,0.18);
+  }
+  textarea{resize:vertical;min-height:90px;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:520px){.field-row{grid-template-columns:1fr;}}
+
+  .radio-group{display:flex;gap:10px;flex-wrap:wrap;}
+  .radio-pill{
+    font-size:13px;padding:7px 12px;border-radius:20px;
+    border:1px solid var(--line-strong);cursor:pointer;user-select:none;
+    background:#fff;
+  }
+  .radio-pill input{display:none;}
+  .radio-pill.checked{background:var(--ink);color:var(--parchment);border-color:var(--ink);}
+
+  .submit-row{display:flex;align-items:center;gap:14px;margin-top:20px;}
+  button.submit{
+    font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+    background:var(--ochre);color:#3A2508;border:none;
+    padding:11px 22px;border-radius:4px;cursor:pointer;
+    transition:background .15s;
+  }
+  button.submit:hover{background:var(--ochre-dark);color:#fff;}
+  .form-status{font-size:13px;color:var(--slate-dark);}
+
+  /* Board */
+  .board-heading{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:16px;border-bottom:2px solid var(--ink);padding-bottom:8px;
+  }
+  .board-heading h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:0;
+  }
+  .board-count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--slate);}
+
+  .empty-state{
+    text-align:center;padding:50px 20px;color:var(--slate);
+    border:1px dashed var(--line-strong);border-radius:4px;
+  }
+  .empty-state p{margin:4px 0;font-size:14px;}
+
+  .notice{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:2px;padding:18px 20px;margin-bottom:14px;
+    display:flex;gap:16px;position:relative;
+    box-shadow:2px 2px 0 rgba(31,59,44,0.04);
+  }
+  .stamp{
+    width:54px;height:54px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;font-family:'IBM Plex Mono',monospace;
+    font-size:9px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;
+    border:2px solid; transform:rotate(-6deg);
+  }
+  .stamp.open{border-color:var(--rust);color:var(--rust-dark);}
+  .stamp.progress{border-color:var(--ochre);color:var(--ochre-dark);}
+  .stamp.resolved{border-color:var(--slate);color:var(--slate-dark);}
+
+  .notice-body{flex:1;min-width:0;}
+  .notice-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .notice-title{font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:0;}
+  .notice-ref{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--slate);white-space:nowrap;}
+  .notice-tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;}
+  .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(31,59,44,0.08);color:var(--ink-light);}
+  .notice-desc{font-size:13.5px;color:var(--slate-dark);margin:0 0 10px;}
+  .notice-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .notice-meta{font-size:11.5px;color:var(--slate);}
+  .status-select{
+    font-family:'Inter',sans-serif;font-size:12px;padding:5px 8px;
+    border-radius:4px;border:1px solid var(--line-strong);background:#fff;
+  }
+
+  footer.note{
+    margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--slate);
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div style="display:flex;gap:14px;align-items:center;">
+      <div class="seal">IRO</div>
+      <div>
+        <h1 class="title">Issues Reporting Outlet</h1>
+        <p class="subtitle">Relating and reporting issues concerning AAUA students and host-community indigenes.</p>
+      </div>
+    </div>
+    <div class="masthead-meta">CSC426 · Weekend 3<br>Prototype build</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <nav class="communities" id="communityTabs" aria-label="Filter by community">
+    <button class="community-btn active" data-community="All">All communities</button>
+    <button class="community-btn" data-community="Akungba">Akungba</button>
+    <button class="community-btn" data-community="Iwaro">Iwaro</button>
+    <button class="community-btn" data-community="Etioro">Etioro</button>
+    <button class="community-btn" data-community="Ayegunle">Ayegunle</button>
+  </nav>
+
+  <div class="index-card">
+    <p class="card-label">File a report</p>
+    <form id="issueForm">
+      <div class="field">
+        <label for="reporterType">I am reporting as</label>
+        <div class="radio-group" id="reporterTypeGroup">
+          <label class="radio-pill checked"><input type="radio" name="reporterType" value="Student" checked>Student</label>
+          <label class="radio-pill"><input type="radio" name="reporterType" value="Indigene">Indigene</label>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="community">Community</label>
+          <select id="community" required>
+            <option value="Akungba">Akungba</option>
+            <option value="Iwaro">Iwaro</option>
+            <option value="Etioro">Etioro</option>
+            <option value="Ayegunle">Ayegunle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="Security">Security</option>
+            <option value="Infrastructure">Infrastructure</option>
+            <option value="Land/Property">Land / property</option>
+            <option value="Utilities">Utilities (power, water)</option>
+            <option value="Conduct">Student-community conduct</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="title">Issue title <span class="hint">— short and specific</span></label>
+        <input type="text" id="title" placeholder="e.g. Unlit path along the Akungba-Iwaro road" required maxlength="90">
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" placeholder="What happened, where, and when?" required maxlength="600"></textarea>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="submit">Submit report</button>
+        <span class="form-status" id="formStatus"></span>
+      </div>
+    </form>
+  </div>
+
+  <section>
+    <div class="board-heading">
+      <h2>Reported issues</h2>
+      <span class="board-count" id="boardCount">0 reports</span>
+    </div>
+    <div id="board"></div>
+  </section>
+
+  <footer class="note">
+    Reports are held in this browser session only, for demonstration purposes.
+    Refreshing the page will clear them. A production build would persist
+    reports to a backend or database.
+  </footer>
+
+</div>
+
+<script>
+  const issues = [];
+  let refCounter = 1;
+  let activeFilter = 'All';
+
+  const form = document.getElementById('issueForm');
+  const board = document.getElementById('board');
+  const boardCount = document.getElementById('boardCount');
+  const formStatus = document.getElementById('formStatus');
+  const communityTabs = document.getElementById('communityTabs');
+  const reporterTypeGroup = document.getElementById('reporterTypeGroup');
+
+  reporterTypeGroup.addEventListener('click', (e) => {
+    const label = e.target.closest('.radio-pill');
+    if (!label) return;
+    reporterTypeGroup.querySelectorAll('.radio-pill').forEach(el => el.classList.remove('checked'));
+    label.classList.add('checked');
+  });
+
+  communityTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.community-btn');
+    if (!btn) return;
+    communityTabs.querySelectorAll('.community-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.community;
+    render();
+  });
+
+  function stampClass(status){
+    if (status === 'Open') return 'open';
+    if (status === 'In progress') return 'progress';
+    return 'resolved';
+  }
+
+  function timeAgo(){
+    const d = new Date();
+    return d.toLocaleDateString(undefined,{day:'numeric',month:'short'}) + ', ' +
+           d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+  }
+
+  function render(){
+    const filtered = activeFilter === 'All'
+      ? issues
+      : issues.filter(i => i.community === activeFilter);
+
+    boardCount.textContent = filtered.length + (filtered.length === 1 ? ' report' : ' reports');
+
+    if (filtered.length === 0){
+      board.innerHTML = `<div class="empty-state">
+        <p>No issues reported yet${activeFilter !== 'All' ? ' for ' + activeFilter : ''}.</p>
+        <p>Use the form above to file the first report.</p>
+      </div>`;
+      return;
+    }
+
+    board.innerHTML = filtered.slice().reverse().map(issue => `
+      <div class="notice">
+        <div class="stamp ${stampClass(issue.status)}">${issue.status}</div>
+        <div class="notice-body">
+          <div class="notice-top">
+            <p class="notice-title">${issue.title}</p>
+            <span class="notice-ref">${issue.ref}</span>
+          </div>
+          <div class="notice-tags">
+            <span class="tag">${issue.community}</span>
+            <span class="tag">${issue.category}</span>
+            <span class="tag">${issue.reporterType}</span>
+          </div>
+          <p class="notice-desc">${issue.description}</p>
+          <div class="notice-foot">
+            <span class="notice-meta">Filed ${issue.timestamp}</span>
+            <select class="status-select" data-ref="${issue.ref}">
+              <option ${issue.status==='Open'?'selected':''}>Open</option>
+              <option ${issue.status==='In progress'?'selected':''}>In progress</option>
+              <option ${issue.status==='Resolved'?'selected':''}>Resolved</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    board.querySelectorAll('.status-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        const ref = e.target.dataset.ref;
+        const issue = issues.find(i => i.ref === ref);
+        if (issue) { issue.status = e.target.value; render(); }
+      });
+    });
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const reporterType = reporterTypeGroup.querySelector('input:checked').value;
+    const community = document.getElementById('community').value;
+    const category = document.getElementById('category').value;
+    const title = escapeHtml(document.getElementById('title').value.trim());
+    const description = escapeHtml(document.getElementById('description').value.trim());
+
+    if (!title || !description) return;
+
+    const ref = 'IRO-' + String(refCounter++).padStart(3, '0');
+
+    issues.push({
+      ref, reporterType, community, category, title, description,
+      status: 'Open',
+      timestamp: timeAgo()
+    });
+
+    form.reset();
+    reporterTypeGroup.querySelectorAll('.radio-pill').forEach((el,i) => el.classList.toggle('checked', i===0));
+
+    formStatus.textContent = `Filed as ${ref}`;
+    setTimeout(() => formStatus.textContent = '', 2500);
+
+    render();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
